@@ -21,3 +21,22 @@
 - Alternatives considered: Notebook-only code.
 - Reason: Matches the instructor's expectations, makes unit testing possible, and reduces data leakage risk from out-of-order cell execution.
 - Consequences: Slightly more setup work than a single notebook.
+
+
+## Decision 4: Data loading strategy
+- Problem: Load a 494 MB CSV (about 6.3 million rows) efficiently.
+- Chosen: Load the full file with explicit compact dtypes, then measure memory use.
+- Alternatives considered: Default dtypes, random sampling, chunked reading.
+- Reason: Random sampling risks losing the rare fraud class. Chunking complicates every analysis.
+- Consequences: Depends on available RAM. If memory is insufficient, switch to stratified sampling that keeps all fraud rows, and document it.
+
+
+## Decision 4 outcome
+- The full dataset was loaded with explicit dtypes and used about 1,043 MB of memory on a 16 GB machine. Full loading is kept; sampling is not needed.
+
+## Decision 5: Algorithm selection (planned, may be revised)
+- Problem: Choose at least three algorithms for the comparison.
+- Chosen: Logistic Regression, Random Forest, and HistGradientBoostingClassifier.
+- Alternatives considered: SVM and k-NN (too slow on millions of rows), a single Decision Tree (weaker baseline than the ensemble).
+- Reason: Three different model families, suitable for imbalanced tabular data, and computationally feasible.
+- Consequences: Hyperparameter search for three models is costly, so tuning may use a stratified subset.
