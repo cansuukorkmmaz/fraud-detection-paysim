@@ -1,0 +1,12 @@
+# Virtual environment
+.venv/
+
+# Data files (too large for Git)
+data/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
