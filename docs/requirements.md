@@ -35,3 +35,13 @@ Each item maps to a section of the course assignment. An item is complete only w
 
 ## Known Risks
 - Four balance columns may leak the target (fraudulent transactions are cancelled according to the dataset author). Excluding them leaves few features, which affects feature selection and PCA. Resolution is decided after EDA.
+
+
+## Instructor Expectations (from Lec3 notebook and HW1)
+- EDA follows the Lec3 pattern: structure, quality (duplicates, missing values, recording errors), content (question-driven plots).
+- Outlier detection uses IQR and z-score methods.
+- Hypothesis testing and bootstrap confidence intervals are expected statistical tools.
+- Reusable, named functions are preferred over ad-hoc notebook code.
+- Any use of generative AI must be declared in a comment at the top of the submitted file (HW1 rule; confirm the rule for the final project).
+- The IQR must be reported explicitly because describe() does not provide it.
+- Sampling must preserve the rare fraud class (stratified sampling or full load).

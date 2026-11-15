@@ -13,3 +13,11 @@
 - Alternatives considered: GitHub Codespaces, Google Colab, Kaggle Notebooks, USB-based work.
 - Reason: Working at school is no longer required, so a local setup is simpler and has no usage quota.
 - Consequences: Work is tied to one machine. GitHub serves as the backup for code.
+
+
+## Decision 3: Code organization
+- Problem: Decide how EDA and preprocessing code is organized.
+- Chosen: Reusable named functions in src/fraud_detection, called from notebooks. Function names follow the instructor's HW1 style (for example load_and_clean, missing_value_report, detect_outliers_iqr, detect_outliers_zscore).
+- Alternatives considered: Notebook-only code.
+- Reason: Matches the instructor's expectations, makes unit testing possible, and reduces data leakage risk from out-of-order cell execution.
+- Consequences: Slightly more setup work than a single notebook.
