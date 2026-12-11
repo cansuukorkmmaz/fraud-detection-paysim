@@ -5,7 +5,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fraud_detection.modeling import build_logistic_regression, cross_validate_model
+from fraud_detection.modeling import (
+    build_hist_gradient_boosting,
+    build_logistic_regression,
+    cross_validate_model,
+)
 
 TYPES = ["PAYMENT", "TRANSFER", "CASH_OUT", "CASH_IN", "DEBIT"]
 
@@ -60,3 +64,23 @@ def test_every_validation_fold_contains_fraud():
     X, y = make_data()
     results = cross_validate_model(build_logistic_regression("A"), X, y, n_splits=3)
     assert ((results["tp"] + results["fn"]) > 0).all()
+
+def test_gradient_boosting_pipeline_has_preprocess_and_model_steps():
+    model = build_hist_gradient_boosting("A")
+    assert [name for name, _ in model.steps] == ["preprocess", "model"]
+
+
+def test_gradient_boosting_does_not_scale_numeric_columns():
+    X, y = make_data()
+    model = build_hist_gradient_boosting("A")
+    model.fit(X, y)
+    transformed = model.named_steps["preprocess"].transform(X)
+    names = list(model.named_steps["preprocess"].get_feature_names_out())
+    assert list(transformed[:, names.index("amount")]) == list(X["amount"])
+
+
+def test_gradient_boosting_cross_validation_beats_chance():
+    X, y = make_data()
+    results = cross_validate_model(build_hist_gradient_boosting("A"), X, y, n_splits=3)
+    assert results["roc_auc"].min() > 0.9
+    assert results["pr_auc"].min() > 0.5

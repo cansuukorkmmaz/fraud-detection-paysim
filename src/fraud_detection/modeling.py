@@ -3,6 +3,7 @@
 
 import pandas as pd
 from sklearn.base import clone
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
@@ -30,6 +31,30 @@ def build_logistic_regression(feature_set="A", class_weight="balanced", random_s
     classifier = LogisticRegression(
         class_weight=class_weight,
         max_iter=1000,
+        random_state=random_state,
+    )
+    return Pipeline([("preprocess", preprocessor), ("model", classifier)])
+
+
+def build_hist_gradient_boosting(feature_set="A", class_weight="balanced", random_state=RANDOM_STATE):
+    """Build a gradient boosting pipeline: preprocessing followed by the model.
+
+    Tree-based models are not sensitive to feature scaling, so numeric columns
+    pass through unchanged and only the type column is one-hot encoded.
+    Hyperparameters are the scikit-learn defaults (the "before tuning" setting).
+
+    Args:
+        feature_set: Feature set name ('A', 'B', or 'C', see Decision 6).
+        class_weight: Passed to HistGradientBoostingClassifier.
+        random_state: Seed for reproducibility.
+
+    Returns:
+        An unfitted scikit-learn Pipeline with the steps 'preprocess' and 'model'.
+    """
+    numeric, categorical = get_feature_columns(feature_set)
+    preprocessor = build_preprocessor(numeric, categorical, scale=False)
+    classifier = HistGradientBoostingClassifier(
+        class_weight=class_weight,
         random_state=random_state,
     )
     return Pipeline([("preprocess", preprocessor), ("model", classifier)])
