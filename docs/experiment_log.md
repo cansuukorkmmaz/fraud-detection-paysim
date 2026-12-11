@@ -75,3 +75,32 @@ Observations (measured):
 Interpretation (not proven):
 - The effect of step may reflect the time structure of the simulation: the fraud count per period is nearly constant while the transaction volume drops in the late period, so the fraud rate is about ten times higher there (Decision 7). It was not tested which part of step carries the signal.
 - Signal from step may not transfer to real data. A time-based split (train on early and middle steps, test on late steps) is planned as a robustness check.
+
+
+## Experiment 5: Random Forest and three-model comparison
+
+Configuration: RandomForestClassifier(n_estimators=100, class_weight="balanced", n_jobs=-1, random_state=42) with scikit-learn defaults otherwise (fully grown trees); numeric columns unscaled; type one-hot encoded. Same 5 folds as Experiments 2 and 3. Per-fold results are in reports/cv_folds_random_forest_<set>.csv and the summary is in reports/model_comparison_random_forest.csv. Runtime per 5-fold run: 457 s (A), 420 s (B), 413 s (C). Peak memory use was about 89% of the 16 GB RAM (read from Windows Task Manager, usually about 85%).
+
+| Feature set | PR-AUC mean | PR-AUC std | ROC-AUC mean | Recall mean | Precision mean |
+|---|---|---|---|---|---|
+| A | 0.3904 | 0.0074 | 0.851 | 0.398 | 0.449 |
+| B | 0.8724 | 0.0087 | 0.989 | 0.780 | 0.872 |
+| C | 0.9409 | 0.0058 | 0.997 | 0.832 | 0.935 |
+
+PR-AUC difference per fold, Random Forest minus HistGradientBoosting (same folds):
+- A: +0.0289, +0.0409, +0.0341, -0.0004, +0.0191 (mean +0.025)
+- B: -0.0050, +0.0558, -0.0064, -0.0074, -0.0050 (mean +0.006)
+- C: -0.0106, +0.0170, -0.0094, -0.0162, -0.0174 (mean -0.007)
+
+Observations (measured):
+- Random Forest has a higher mean PR-AUC on A, about equal on B, and a lower one on C. No model is best on all feature sets at default settings.
+- The positive mean difference on B comes from one fold (+0.056); the other four folds are slightly negative.
+- Random Forest has a lower ROC-AUC than HistGradientBoosting on all three feature sets.
+- Random Forest has a smaller PR-AUC standard deviation on all three feature sets and takes about five times longer per run.
+- Precision and recall at the threshold 0.5 differ strongly between models and are not comparable across models.
+
+Interpretation (not proven):
+- Fully grown trees give many rows the same score, which could explain the lower ROC-AUC. This was not tested.
+- The cause of the large PR-AUC spread of HistGradientBoosting on B was not investigated.
+
+Limitations: five paired differences are too few for a reliable significance statement. A hypothesis test is planned after hyperparameter tuning.
