@@ -57,3 +57,21 @@ Interpretation (not proven):
 - The new balance columns add comparatively little for HistGradientBoosting beyond the old balances. Fold-level significance was not tested.
 - The strong signal in B may reflect how the simulator generates fraud and may not transfer to real data.
 - The gain of HistGradientBoosting on A may come from step or amount; an ablation without step is planned.
+
+
+## Experiment 4: Ablation of step (HistGradientBoosting, feature set A)
+
+Configuration: same model and folds as Experiment 3, but the input columns are only amount and type. Per-fold results are in reports/cv_folds_hist_gradient_boosting_A_without_step.csv. Runtime: 62 seconds.
+
+| Input columns | PR-AUC mean | PR-AUC std | ROC-AUC mean | Recall mean | Precision mean |
+|---|---|---|---|---|---|
+| step, amount, type | 0.3658 | 0.0167 | 0.968 | 0.889 | 0.0127 |
+| amount, type | 0.2029 | 0.0050 | 0.919 | 0.802 | 0.0070 |
+
+Observations (measured):
+- Removing step lowers PR-AUC by 0.163 (about 45% of the value with step).
+- Without step, PR-AUC is still about 157 times the chance level (0.001291).
+
+Interpretation (not proven):
+- The effect of step may reflect the time structure of the simulation: the fraud count per period is nearly constant while the transaction volume drops in the late period, so the fraud rate is about ten times higher there (Decision 7). It was not tested which part of step carries the signal.
+- Signal from step may not transfer to real data. A time-based split (train on early and middle steps, test on late steps) is planned as a robustness check.
