@@ -31,3 +31,29 @@ Interpretation (not proven):
 - A linear model may use the relation between amount and old balance poorly; tree-based models will show whether this is the case.
 
 Limitations: CV folds are not independent, so fold-to-fold statistics are only a rough guide for significance. Precision, recall, and F1 depend on the threshold 0.5 and the class weights; the threshold has not been tuned yet.
+
+
+## Experiment 3: Logistic Regression vs HistGradientBoosting on feature sets A, B, and C
+
+Configuration: HistGradientBoostingClassifier(class_weight="balanced", random_state=42) with scikit-learn defaults otherwise; numeric columns unscaled; type one-hot encoded. Same 5 folds as Experiment 2. Per-fold results are in reports/cv_folds_<model>_<set>.csv and the summary is in reports/model_comparison.csv. Runtime per 5-fold run: about 25 to 35 seconds (Logistic Regression) and about 77 to 80 seconds (HistGradientBoosting).
+
+| Model | Feature set | PR-AUC mean | PR-AUC std | ROC-AUC mean | Recall mean | Precision mean |
+|---|---|---|---|---|---|---|
+| Logistic Regression | A | 0.0334 | 0.0049 | 0.904 | 0.882 | 0.0044 |
+| Logistic Regression | B | 0.0575 | 0.0040 | 0.979 | 0.983 | 0.0131 |
+| Logistic Regression | C | 0.6050 | 0.0123 | 0.995 | 0.989 | 0.0271 |
+| HistGradientBoosting | A | 0.3658 | 0.0167 | 0.968 | 0.889 | 0.0127 |
+| HistGradientBoosting | B | 0.8660 | 0.0358 | 0.999 | 0.993 | 0.0887 |
+| HistGradientBoosting | C | 0.9483 | 0.0188 | 0.999 | 0.995 | 0.2301 |
+
+Observations (measured):
+- The Logistic Regression results of Experiment 2 were reproduced exactly with the same seed.
+- HistGradientBoosting has a higher PR-AUC than Logistic Regression on all three feature sets (A: 0.366 vs 0.033, B: 0.866 vs 0.057, C: 0.948 vs 0.605).
+- Adding the old balances (A to B) raises PR-AUC by 0.050 for Logistic Regression and by 0.500 for HistGradientBoosting. Adding the new balances (B to C) raises it by 0.548 and by 0.082.
+- Precision at the threshold 0.5 is low (0.004 to 0.230) while recall is high (0.88 to 0.995). The threshold has not been tuned.
+
+Interpretation (not proven):
+- The large gain of HistGradientBoosting on B may come from its ability to use the relation between amount and old balance (amount equals the old balance in 97.8% of fraud). This was not tested in isolation.
+- The new balance columns add comparatively little for HistGradientBoosting beyond the old balances. Fold-level significance was not tested.
+- The strong signal in B may reflect how the simulator generates fraud and may not transfer to real data.
+- The gain of HistGradientBoosting on A may come from step or amount; an ablation without step is planned.
