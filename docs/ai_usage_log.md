@@ -12,3 +12,7 @@ Tool: Claude (Anthropic), used as a mentor and development partner.
 Note: Check the instructor's AI policy and disclosure rules before submission.
 
 | 11-12-2026 | Code | Drafted src/fraud_detection/split.py and tests/test_split.py; wrote decisions 6 to 9 | Tests pass; author review pending |
+
+| 2026-12-11 | Code | Drafted src/fraud_detection/evaluation.py, tests/test_evaluation.py, preprocessing.py and tests | Tests pass; author review pending |
+
+| 2026-12-11 | Code | Drafted src/fraud_detection/modeling.py and tests/test_modeling.py | Tests pass; author review pending |
