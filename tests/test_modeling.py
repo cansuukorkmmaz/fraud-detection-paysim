@@ -8,6 +8,7 @@ import pytest
 from fraud_detection.modeling import (
     build_hist_gradient_boosting,
     build_logistic_regression,
+    build_random_forest,
     cross_validate_model,
 )
 
@@ -82,5 +83,22 @@ def test_gradient_boosting_does_not_scale_numeric_columns():
 def test_gradient_boosting_cross_validation_beats_chance():
     X, y = make_data()
     results = cross_validate_model(build_hist_gradient_boosting("A"), X, y, n_splits=3)
+    assert results["roc_auc"].min() > 0.9
+    assert results["pr_auc"].min() > 0.5
+
+
+def test_random_forest_pipeline_has_preprocess_and_model_steps():
+    model = build_random_forest("A", n_estimators=5)
+    assert [name for name, _ in model.steps] == ["preprocess", "model"]
+
+
+def test_random_forest_uses_requested_number_of_trees():
+    model = build_random_forest("A", n_estimators=7)
+    assert model.named_steps["model"].n_estimators == 7
+
+
+def test_random_forest_cross_validation_beats_chance():
+    X, y = make_data()
+    results = cross_validate_model(build_random_forest("A", n_estimators=20), X, y, n_splits=3)
     assert results["roc_auc"].min() > 0.9
     assert results["pr_auc"].min() > 0.5

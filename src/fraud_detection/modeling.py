@@ -3,7 +3,7 @@
 
 import pandas as pd
 from sklearn.base import clone
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
@@ -58,6 +58,41 @@ def build_hist_gradient_boosting(feature_set="A", class_weight="balanced", rando
         random_state=random_state,
     )
     return Pipeline([("preprocess", preprocessor), ("model", classifier)])
+
+
+def build_random_forest(
+    feature_set="A",
+    n_estimators=100,
+    class_weight="balanced",
+    random_state=RANDOM_STATE,
+    n_jobs=-1,
+):
+    """Build a Random Forest pipeline: preprocessing followed by the model.
+
+    Numeric columns pass through unchanged (trees do not need scaling) and the
+    type column is one-hot encoded. Other hyperparameters are the scikit-learn
+    defaults (the "before tuning" setting).
+
+    Args:
+        feature_set: Feature set name ('A', 'B', or 'C', see Decision 6).
+        n_estimators: Number of trees.
+        class_weight: Passed to RandomForestClassifier.
+        random_state: Seed for reproducibility.
+        n_jobs: Number of CPU cores to use (-1 means all cores).
+
+    Returns:
+        An unfitted scikit-learn Pipeline with the steps 'preprocess' and 'model'.
+    """
+    numeric, categorical = get_feature_columns(feature_set)
+    preprocessor = build_preprocessor(numeric, categorical, scale=False)
+    classifier = RandomForestClassifier(
+        n_estimators=n_estimators,
+        class_weight=class_weight,
+        n_jobs=n_jobs,
+        random_state=random_state,
+    )
+    return Pipeline([("preprocess", preprocessor), ("model", classifier)])
+
 
 
 def cross_validate_model(
