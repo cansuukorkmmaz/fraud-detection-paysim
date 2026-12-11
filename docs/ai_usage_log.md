@@ -26,3 +26,5 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-11 | Code | Drafted build_random_forest in src/fraud_detection/modeling.py and its tests | Tests pass; author review pending |
 
 | 2026-12-11 | Docs | Drafted experiment 5 entry in docs/experiment_log.md | Numbers checked against outputs; author review pending |
+
+| 2026-12-11 | Code | Drafted src/fraud_detection/tuning.py, tests/test_tuning.py, and decision 11 | Tests pass; author review pending |
