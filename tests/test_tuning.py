@@ -4,15 +4,19 @@
 import numpy as np
 import pandas as pd
 import pytest
-from sklearn.model_selection import ParameterSampler
-
+from sklearn.model_selection import ParameterGrid, ParameterSampler
 from fraud_detection.modeling import (
     build_hist_gradient_boosting,
     build_logistic_regression,
     build_random_forest,
 )
-from fraud_detection.tuning import SEARCH_SPACES, run_random_search, search_results_table
-
+from fraud_detection.tuning import (
+    HGB_SENSITIVITY_GRID,
+    SEARCH_SPACES,
+    run_grid_search,
+    run_random_search,
+    search_results_table,
+)
 TYPES = ["PAYMENT", "TRANSFER", "CASH_OUT", "CASH_IN", "DEBIT"]
 
 
@@ -72,3 +76,20 @@ def test_random_search_is_reproducible():
         build_logistic_regression("A"), SEARCH_SPACES["logistic_regression"], X, y, **kwargs
     )
     assert first.best_params_ == second.best_params_
+
+
+def test_hgb_sensitivity_grid_parameter_names_are_valid_and_includes_default():
+    model = build_hist_gradient_boosting("A")
+    candidates = list(ParameterGrid(HGB_SENSITIVITY_GRID))
+    assert {} in candidates
+    for params in candidates:
+        model.set_params(**params)
+
+
+def test_grid_search_table_labels_none_and_default():
+    X, y = make_data()
+    grid = [{}, {"model__class_weight": [None]}]
+    search = run_grid_search(build_logistic_regression("A"), grid, X, y, n_splits=3)
+    table = search_results_table(search)
+    assert len(table) == 2
+    assert set(table["class_weight"]) == {"default", "None"}

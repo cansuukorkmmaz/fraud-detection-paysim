@@ -1,9 +1,9 @@
 # AI usage: Claude (Anthropic) drafted this module. The author reviewed and tested it.
-"""Hyperparameter search spaces and random search helpers (Decision 11)."""
+"""Hyperparameter search spaces and search helpers (Decisions 11 and 12)."""
 
 import pandas as pd
 from scipy.stats import loguniform, randint
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, StratifiedKFold
 
 from fraud_detection.split import RANDOM_STATE
 
@@ -29,6 +29,20 @@ SEARCH_SPACES = {
         "model__class_weight": ["balanced", "balanced_subsample", None],
     },
 }
+
+# Second-round search for HistGradientBoosting (Decision 12): the default
+# configuration plus single-parameter changes around the default values.
+# An empty dict means "all defaults". Parameters that are not listed keep their default.
+HGB_SENSITIVITY_GRID = [
+    {},
+    {"model__learning_rate": [0.03, 0.3]},
+    {"model__max_leaf_nodes": [15, 63, 127]},
+    {"model__min_samples_leaf": [5, 100]},
+    {"model__class_weight": [None]},
+    {"model__max_iter": [200, 300]},
+    {"model__l2_regularization": [1.0]},
+    {"model__early_stopping": [False]},
+]
 
 
 def run_random_search(
@@ -75,11 +89,53 @@ def run_random_search(
     return search
 
 
+def run_grid_search(
+    model,
+    param_grid,
+    X,
+    y,
+    n_splits=5,
+    random_state=RANDOM_STATE,
+    n_jobs=1,
+):
+    """Evaluate every configuration of a parameter grid, scored by PR-AUC.
+
+    Uses the same folds as run_random_search and cross_validate_model. The model
+    is not refitted on the full data after the search.
+
+    Args:
+        model: An unfitted scikit-learn Pipeline.
+        param_grid: A dict or a list of dicts mapping parameter names to lists.
+            An empty dict in the list stands for the default configuration.
+        X: Input DataFrame (training data only).
+        y: Target Series.
+        n_splits: Number of stratified folds.
+        random_state: Seed for the folds.
+        n_jobs: Number of configurations evaluated in parallel.
+
+    Returns:
+        The fitted GridSearchCV object.
+    """
+    folds = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+    search = GridSearchCV(
+        model,
+        param_grid,
+        scoring="average_precision",
+        cv=folds,
+        n_jobs=n_jobs,
+        refit=False,
+    )
+    search.fit(X, y)
+    return search
+
+
 def search_results_table(search):
     """Return the search results as a DataFrame sorted from best to worst.
 
     Columns: rank, mean PR-AUC, std PR-AUC, mean fit time in seconds, and one
-    column per tuned parameter (without the 'model__' prefix).
+    column per tuned parameter (without the 'model__' prefix). A parameter value of
+    None is shown as the text "None", and a parameter that was not changed in a
+    configuration is shown as "default".
     """
     results = pd.DataFrame(search.cv_results_)
     table = pd.DataFrame(
@@ -90,6 +146,9 @@ def search_results_table(search):
             "fit_seconds": results["mean_fit_time"],
         }
     )
-    params = pd.DataFrame(list(results["params"]))
-    params.columns = [name.replace("model__", "") for name in params.columns]
+    records = [
+        {name.replace("model__", ""): ("None" if value is None else value) for name, value in p.items()}
+        for p in results["params"]
+    ]
+    params = pd.DataFrame(records).fillna("default")
     return pd.concat([table, params], axis=1).sort_values("rank").reset_index(drop=True)
