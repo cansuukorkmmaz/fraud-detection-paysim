@@ -40,3 +40,31 @@
 - Alternatives considered: SVM and k-NN (too slow on millions of rows), a single Decision Tree (weaker baseline than the ensemble).
 - Reason: Three different model families, suitable for imbalanced tabular data, and computationally feasible.
 - Consequences: Hyperparameter search for three models is costly, so tuning may use a stratified subset.
+
+## Decision 6: Balance columns
+- Problem: The four balance columns (oldbalanceOrg, newbalanceOrig, oldbalanceDest, newbalanceDest) may leak the target. The dataset author states that detected fraud is cancelled. In our data, amount equals oldbalanceOrg in 97.8% of fraud and in none of the legitimate transactions, and the rule oldbalanceOrg - amount = newbalanceOrig holds for 99.45% of fraud but only 9.9% of legitimate TRANSFER and CASH_OUT transactions. In about 90% of legitimate TRANSFER and CASH_OUT transactions the amount exceeds the sender's old balance. The cause is unknown.
+- Alternatives considered: (A) exclude all four columns; (B) include only the old balances, which are known before the transaction; (C) include all four.
+- Chosen: Main models use feature set A (no balance columns), as promised in the proposal. Sets B and C are run as separate experiments with the same models and the same split, and results are reported side by side.
+- Reason: New balances describe the outcome of the transaction and are not available when the decision is made. Old balances are available, but their relation to the amount may be a simulator artifact. Including a leaking feature inflates scores, while excluding a harmless one only lowers them, so excluding is the cheaper mistake.
+- Consequences: Set A has few raw features (step, type, amount), so feature engineering is needed. The A/B/C comparison also feeds the feature selection and PCA work. If B or C score very high, this is reported as possibly specific to the simulator.
+
+## Decision 7: Handling 6 million rows and the data split
+- Problem: The dataset has 6,362,620 rows and only 8,213 fraud cases (0.129%). We must decide whether to use all rows or a sample, how to keep the fraud cases, and how to split the data. Fraud counts per period are almost constant (2,791 early, 2,724 middle, 2,698 late) while transaction volume drops about tenfold in the late period, so the fraud rate is 0.087%, 0.095%, and 0.879%.
+- Alternatives considered: Use all rows or a sample; stratified random split or time-based split.
+- Chosen: EDA uses all rows. The data is split once with a stratified random split on isFraud (fixed random seed), and the test set is never resampled, so it keeps the natural fraud rate. Training first uses all training rows. If training or tuning is too slow, we keep all fraud rows and sample legitimate rows, in the training data only. Cross-validation is stratified and runs inside the training data. A time-based split (early and middle for training, late for testing) is an additional robustness check.
+- Reason: A stratified split keeps the fraud rate equal in training and test, so scores are comparable. Precision and PR-AUC depend on the fraud rate, so they are only meaningful on data with the natural rate. Most senders appear once (only 9,298 of 6,353,307 sender accounts have more than one transaction), so the usual risk of the same customer appearing in training and test is small.
+- Consequences: In the time-based check the test fraud rate (about 0.88%) differs from training (about 0.09%), so precision and PR-AUC are not directly comparable with the main results; recall and ROC-AUC are emphasized there. Downsampling during tuning may change the best hyperparameters slightly, and this is reported.
+
+## Decision 8: Outlier handling
+- Problem: IQR and z-score flag many rows as outliers, and many of them are fraud. For amount, the IQR rule flags 338,078 rows including 3,854 fraud cases (46.9% of all fraud). For oldbalanceOrg, it flags 1,112,507 rows including 4,966 fraud cases (60.5% of all fraud).
+- Alternatives considered: Delete outliers; clip them to the IQR or z-score limit; keep them unchanged; apply a log transformation.
+- Chosen: Outliers are detected with both methods and reported, but not deleted. Amount and balance columns get a log1p transformation for models that are sensitive to scale (Logistic Regression).
+- Reason: Deleting outliers would remove about half of the fraud cases, which are the rarest and most valuable rows. Outliers here are mostly large legitimate accounts or large fraudulent amounts, not recording errors (no negative or missing values exist).
+- Consequences: Tree-based models (Random Forest, Gradient Boosting) are not affected by monotonic transformations, so the transformation matters mainly for Logistic Regression. The two outlier methods disagree strongly (z-score flags far fewer rows), and this difference is discussed in the report.
+
+## Decision 9: Columns not used as model inputs
+- Problem: nameOrig and nameDest are identifiers, and isFlaggedFraud is a rule-based flag.
+- Alternatives considered: One-hot or frequency encoding of the IDs; a merchant flag derived from nameDest; history features per account; using isFlaggedFraud as a feature.
+- Chosen: nameOrig, nameDest, and isFlaggedFraud are not used as model inputs for now. isFlaggedFraud is used only as a baseline: it flags 16 transactions, all fraud (100% precision), and detects about 0.19% of fraud.
+- Reason: nameOrig has 6,353,307 distinct values in 6,362,620 rows, so a model cannot learn from it. isFlaggedFraud is 1 in only 16 rows and derives from amount and type. A merchant recipient (nameDest starting with M) occurs in exactly the PAYMENT rows (2,151,495 rows, verified row by row), and no fraud occurs there, so a merchant flag adds nothing beyond type.
+- Consequences: Possible account history signal is not used, and building history features would require using only past transactions to avoid leakage. This decision can be revisited after the first model results.
