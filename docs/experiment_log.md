@@ -125,3 +125,26 @@ Interpretation (not proven):
 - Class weighting seems to hurt the ranking quality of Logistic Regression on feature set A. The reason was not investigated.
 
 Limitations: The best score is the maximum of 15 candidates and is optimistically biased; it is not used for the before/after claim (Decision 11). The optimum for C may lie below 0.001. Even the best candidate is far below default HistGradientBoosting (0.366), so Logistic Regression remains a baseline.
+
+
+
+## Experiment 7: Random search for HistGradientBoosting (feature set A), first round
+
+Configuration: 15 random candidates from the HistGradientBoosting search space of Decision 11, scored by PR-AUC on the same 5 folds as Experiment 3. Runtime: 1,777 s. The full table is in reports/tuning_hist_gradient_boosting_A.csv (in this file, class_weight=None is shown as NaN).
+
+| Configuration | PR-AUC mean | PR-AUC std |
+|---|---|---|
+| Default (Experiment 3) | 0.3658 | 0.0167 |
+| Best candidate (class_weight=None, l2=5.73, learning_rate=0.2098, max_iter=113, max_leaf_nodes=109, min_samples_leaf=323) | 0.3130 | 0.0073 |
+| Worst candidate (class_weight=None, learning_rate=0.292, max_iter=260, max_leaf_nodes=90, min_samples_leaf=333) | 0.0771 | 0.0679 |
+
+Observations (measured):
+- None of the 15 candidates reached the default's PR-AUC; the best is 0.053 lower.
+- Sampled min_samples_leaf values ranged from 40 to 495 (default 20); 11 of 15 learning rates were below 0.05 (default 0.1).
+- The two worst candidates had mean fit times of 3.9 and 3.4 seconds, against 13 to 40 seconds for the other candidates, and among the highest PR-AUC standard deviations (0.074 and 0.068).
+
+Interpretation (not proven):
+- The default region of the parameter space was not covered by 15 random candidates in six dimensions.
+- The short fit times of the worst candidates may mean that early stopping ended training too early. This was not tested.
+
+Limitations: The search space was fixed before the first run (Decision 11) and the result led to a second round (Decision 12).

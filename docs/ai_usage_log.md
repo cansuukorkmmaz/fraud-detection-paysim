@@ -28,3 +28,7 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-11 | Docs | Drafted experiment 5 entry in docs/experiment_log.md | Numbers checked against outputs; author review pending |
 
 | 2026-12-11 | Code | Drafted src/fraud_detection/tuning.py, tests/test_tuning.py, and decision 11 | Tests pass; author review pending |
+
+| 2026-12-11 | Docs | Drafted experiment 6 entry in docs/experiment_log.md | Numbers checked against outputs; author review pending |
+
+| 2026-12-12 | Code | Extended src/fraud_detection/tuning.py with a grid search helper; drafted experiment 7 and decision 12 | Tests pass; author review pending |
