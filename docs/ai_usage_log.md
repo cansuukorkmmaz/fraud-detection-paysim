@@ -16,3 +16,5 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-11 | Code | Drafted src/fraud_detection/evaluation.py, tests/test_evaluation.py, preprocessing.py and tests | Tests pass; author review pending |
 
 | 2026-12-11 | Code | Drafted src/fraud_detection/modeling.py and tests/test_modeling.py | Tests pass; author review pending |
+
+| 2026-12-11 | Docs | Drafted docs/experiment_log.md from notebook outputs | Numbers checked against outputs; author review pending |
