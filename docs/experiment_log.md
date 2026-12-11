@@ -104,3 +104,24 @@ Interpretation (not proven):
 - The cause of the large PR-AUC spread of HistGradientBoosting on B was not investigated.
 
 Limitations: five paired differences are too few for a reliable significance statement. A hypothesis test is planned after hyperparameter tuning.
+
+
+## Experiment 6: Random search for Logistic Regression (feature set A)
+
+Configuration: 15 random candidates from the Logistic Regression search space of Decision 11 (C log-uniform in [1e-3, 1e2], class_weight in {"balanced", None}), scored by PR-AUC on the same 5 folds as Experiment 2. Runtime: 353 s. The full table is in reports/tuning_logistic_regression_A.csv.
+
+| Configuration | PR-AUC mean | PR-AUC std |
+|---|---|---|
+| Default (C=1.0, class_weight="balanced") | 0.0334 | 0.0049 |
+| Best candidate (C=0.001009, class_weight=None) | 0.0529 | 0.0054 |
+
+Observations (measured):
+- The candidate with C=0.985 and class_weight="balanced" reproduces the default result (0.033443).
+- All six candidates with class_weight="balanced" (C from 0.07 to 1.14) have a PR-AUC of about 0.0334.
+- The nine candidates with class_weight=None have a PR-AUC between 0.0451 and 0.0529. PR-AUC decreases as C increases from 0.001 to about 0.05 and stays at about 0.0451 for C of 3.5 and 14.5.
+- The best candidate lies at the lower edge of the searched range for C.
+
+Interpretation (not proven):
+- Class weighting seems to hurt the ranking quality of Logistic Regression on feature set A. The reason was not investigated.
+
+Limitations: The best score is the maximum of 15 candidates and is optimistically biased; it is not used for the before/after claim (Decision 11). The optimum for C may lie below 0.001. Even the best candidate is far below default HistGradientBoosting (0.366), so Logistic Regression remains a baseline.
