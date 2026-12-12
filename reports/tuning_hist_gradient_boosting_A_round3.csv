@@ -1,0 +1,3 @@
+rank,pr_auc_mean,pr_auc_std,fit_seconds,early_stopping,l2_regularization,max_iter,max_leaf_nodes,class_weight
+1,0.4522778013749223,0.010820936240606385,30.119554042816162,False,1.0,300.0,127.0,default
+2,0.2140026109322688,0.011471330292145091,9.425381469726563,False,default,default,default,None
