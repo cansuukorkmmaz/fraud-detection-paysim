@@ -176,3 +176,14 @@ Limitations: The search space was fixed before the first run (Decision 11) and t
 - Observation (measured): the best candidate (max_depth=10, max_features=sqrt, min_samples_leaf=2, class_weight=None) reached PR-AUC 0.3716 (std 0.0115). The top three candidates (0.3716, 0.3671, 0.3486) all used class_weight=None. The three candidates with class weights reached 0.255 to 0.274.
 - Interpretation (not proven): the differences among the top three are within one fold standard deviation. Class weights seem to hurt Random Forest here, but class_weight also differed together with max_depth and min_samples_leaf between candidates, so its effect was not isolated. The effect is opposite to HistGradientBoosting.
 - Limitation: scores come from a 25% subsample and are not comparable with the full-data default (0.3904 in Experiment 5). The best of 10 candidates is optimistically biased and is not used for the before/after claim.
+
+## Experiment 11: Before/after comparison of tuned configurations (feature set A, new folds)
+
+- Setup: default and tuned configuration of each model, 5-fold stratified CV on the full training set with a new seed (7), same folds for both configurations, PR-AUC. Paired t-test and Wilcoxon signed-rank test on the five paired differences (assignment 4g). Total elapsed time 19 min 50 s.
+- Observation (measured):
+  - Logistic Regression: 0.0332 to 0.0525 (mean difference +0.0193, std 0.0026), 5 of 5 folds improved, t-test p = 0.00008, Wilcoxon p = 0.0625.
+  - HistGradientBoosting: 0.3671 to 0.4573 (+0.0903, std 0.0118), 5 of 5 folds improved, t-test p = 0.00007, Wilcoxon p = 0.0625.
+  - Random Forest: 0.3920 to 0.3869 (-0.0051, std 0.0090), 1 of 5 folds improved, t-test p = 0.28, Wilcoxon p = 0.3125.
+  - Fit time per 5-fold CV: HGB 79 s to 179 s, RF 468 s to 421 s, LR 25 s to 18 s.
+- Interpretation (not proven): tuning clearly helped HistGradientBoosting and Logistic Regression and did not help Random Forest. The Random Forest configuration was selected on a 25% subsample and may not transfer to the full training set (for example because of the depth limit); this was not tested separately.
+- Limitations: with five paired differences the smallest possible two-sided Wilcoxon p-value is 0.0625, so it cannot reach 0.05. CV folds share training rows, so the p-values are likely too small. The tuned configurations were selected on the same training set, so the test set remains the only independent check.
