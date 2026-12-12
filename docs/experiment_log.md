@@ -162,3 +162,10 @@ Limitations: The search space was fixed before the first run (Decision 11) and t
 - Observation (measured): the default reproduced PR-AUC 0.3658 (std 0.0149). Highest were max_leaf_nodes=127 (0.3914, std 0.0134), max_iter=300 (0.3907, std 0.0242) and max_iter=200 (0.3901, std 0.0234). Clearly lower were learning_rate=0.03 (0.2006), class_weight=None (0.1983) and max_leaf_nodes=15 (0.3199). early_stopping=False gave 0.3689.
 - Interpretation (not proven): gains of about 0.025 are comparable to the fold-to-fold standard deviation (0.013 to 0.024) and need confirmation on new folds. The early stopping hypothesis for round 1 is not supported (early_stopping=False changed PR-AUC by only 0.003). The very short fit time of class_weight=None (3.2 s) is unexplained; a diagnostic run is planned.
 - Limitation: single-factor changes do not show interactions; the best single changes are combined in the next experiment.
+
+## Experiment 9: HistGradientBoosting combined configuration and diagnostic (round 3, feature set A)
+
+- Setup: two configurations, same folds and metric as round 2 (Decision 12).
+- Observation (measured): the combined configuration (max_leaf_nodes=127, max_iter=300, early_stopping=False, l2_regularization=1.0) reached PR-AUC 0.4523 (std 0.0108), against 0.3658 for the default and 0.3914 for the best single change. Without class weights and without early stopping the PR-AUC was 0.2140 (std 0.0115), and fit time rose from 3.2 s (Experiment 8) to 9.4 s.
+- Interpretation (not proven): the combined gain (+0.087) is larger than the sum of the single gains, which is consistent with an interaction between more leaves and more iterations; this was not tested separately. Early stopping explains the very short fit time of the unweighted run but not its low PR-AUC. Class weights seem to matter for the rare class.
+- Limitation: the combined configuration was chosen after looking at results on these same folds, so 0.4523 is optimistically biased. The before/after claim is made on new folds (Decision 11).
