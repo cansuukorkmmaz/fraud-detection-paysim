@@ -60,3 +60,5 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-12 | Docs | Drafted decision 16 and experiment 16 entry | Numbers checked against outputs; author review pending |
 
 | 2026-12-12 | Code and docs | Drafted src/fraud_detection/threshold.py, tests/test_threshold.py and decision 17 | Tests pass; author review pending |
+
+| 2026-12-12 | Code and docs | Added choose_f1_threshold and its test; drafted decision 18 | Tests pass; author review pending |

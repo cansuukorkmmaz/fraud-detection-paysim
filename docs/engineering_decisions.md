@@ -127,3 +127,11 @@
 - Chosen: For each final configuration, out-of-fold scores are produced on the training set (5 stratified folds, seed 42). The threshold is the one with the highest recall among those with precision of at least 0.90 on these scores; among ties the largest threshold is used. The same rule is applied to both configurations.
 - Reason: In fraud screening every alert costs analyst time, so a minimum share of real fraud among alerts is required, and recall is maximized under that condition. The value 0.90 is a judgment, not a measured optimum. Out-of-fold scores come from models that did not see the row, and the test set is not touched.
 - Consequences: For the configuration without balance information (A) a precision of 0.90 may only be reachable at a low recall; this is reported as it is. A different minimum precision gives a different operating point, so the precision-recall curve is shown in the report as well.
+
+
+## Decision 18: Second threshold rule (F1-optimal)
+- Problem: The precision-constrained rule of Decision 17 gave a degenerate threshold for feature set D: 0.000308 with 7,234 alerts, against 0.5 with about 6,556 alerts, for a recall gain of 0.0006 (about 4 frauds) at about 680 extra false alerts. When recall is nearly constant, the rule moves to the extreme.
+- Alternatives considered: Raising the minimum precision for D only (a configuration-specific parameter chosen after seeing the result); using 0.5; replacing the rule of Decision 17.
+- Chosen: Keep the rule of Decision 17 and add a second, parameter-free rule: the threshold that maximizes F1 on the out-of-fold scores of the training set (largest threshold among ties). Both rules are applied to both final configurations and both operating points are reported on the test set.
+- Reason: The F1 rule does not depend on a value picked by the author and avoids the extreme threshold. This change was made after looking at out-of-fold results on the training set and before the test set was used; this is stated here for transparency.
+- Consequences: The report shows two operating points per configuration. For D the precision-constrained point is reported as a degenerate case, not as a recommendation.
