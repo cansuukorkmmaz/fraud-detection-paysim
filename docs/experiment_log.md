@@ -148,3 +148,17 @@ Interpretation (not proven):
 - The short fit times of the worst candidates may mean that early stopping ended training too early. This was not tested.
 
 Limitations: The search space was fixed before the first run (Decision 11) and the result led to a second round (Decision 12).
+
+## Experiment 7: HistGradientBoosting random search, round 1 (feature set A)
+
+- Setup: 15 random candidates, 5-fold stratified CV on the training set, PR-AUC (Decision 11).
+- Observation (measured): the best candidate reached PR-AUC 0.3130 (std 0.0073), below the default configuration (0.3658). No candidate beat the default.
+- Interpretation (not proven): the search space may have contained harmful regions; for example all candidates used min_samples_leaf between 40 and 495 and most used low learning rates. This was not tested separately.
+- Limitation: the best of 15 candidates is optimistically biased and is not used for the before/after claim.
+
+## Experiment 8: HistGradientBoosting one-at-a-time sensitivity (round 2, feature set A)
+
+- Setup: 13 configurations, each changing one setting from the default (Decision 12), same folds and metric.
+- Observation (measured): the default reproduced PR-AUC 0.3658 (std 0.0149). Highest were max_leaf_nodes=127 (0.3914, std 0.0134), max_iter=300 (0.3907, std 0.0242) and max_iter=200 (0.3901, std 0.0234). Clearly lower were learning_rate=0.03 (0.2006), class_weight=None (0.1983) and max_leaf_nodes=15 (0.3199). early_stopping=False gave 0.3689.
+- Interpretation (not proven): gains of about 0.025 are comparable to the fold-to-fold standard deviation (0.013 to 0.024) and need confirmation on new folds. The early stopping hypothesis for round 1 is not supported (early_stopping=False changed PR-AUC by only 0.003). The very short fit time of class_weight=None (3.2 s) is unexplained; a diagnostic run is planned.
+- Limitation: single-factor changes do not show interactions; the best single changes are combined in the next experiment.
