@@ -40,3 +40,7 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-12 | Docs | Drafted experiments 9 and 10 in docs/experiment_log.md | Numbers checked against outputs; author review pending |
 
 | 2026-12-12 | Code | Drafted src/fraud_detection/comparison.py and tests/test_comparison.py | Tests pass; author review pending |
+
+| 2026-12-12 | Docs | Drafted experiment 11 entry in docs/experiment_log.md | Numbers checked against outputs; author review pending |
+
+| 2026-12-12 | Code and docs | Drafted src/fraud_detection/features.py, tests/test_features.py and decision 13 | Tests pass; author review pending |
