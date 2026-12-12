@@ -2,6 +2,7 @@
 """Feature sets and preprocessing transformers for the fraud detection project."""
 
 import numpy as np
+from fraud_detection.features import BALANCE_RELATION_FEATURES, TIME_FEATURES
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
@@ -13,6 +14,7 @@ LOG_COLUMNS = [
     "newbalanceOrig",
     "oldbalanceDest",
     "newbalanceDest",
+    "amount_to_old_balance_ratio",
 ]
 
 CATEGORICAL_COLUMNS = ["type"]
@@ -31,14 +33,18 @@ FEATURE_SETS = {
         "oldbalanceDest",
         "newbalanceDest",
     ],
+    
 }
+# Feature sets from Decision 13 (engineered features, see features.py).
+FEATURE_SETS["A2"] = FEATURE_SETS["A"] + TIME_FEATURES
+FEATURE_SETS["D"] = FEATURE_SETS["B"] + TIME_FEATURES + BALANCE_RELATION_FEATURES
 
 
 def get_feature_columns(feature_set):
     """Return (numeric_columns, categorical_columns) for a feature set name.
 
     Args:
-        feature_set: One of 'A', 'B', or 'C'.
+        feature_set: One of 'A', 'B', 'C' or 'D'.
 
     Raises:
         ValueError: If the feature set name is unknown.

@@ -91,3 +91,16 @@ def test_scaler_is_fitted_on_training_data_only():
     train_step = train["step"]
     expected = (100 - train_step.mean()) / train_step.std(ddof=0)
     assert out["step"].iloc[0] == pytest.approx(expected)
+
+
+def test_engineered_feature_sets_contain_expected_columns():
+    from fraud_detection.features import BALANCE_RELATION_FEATURES, TIME_FEATURES
+    from fraud_detection.preprocessing import get_feature_columns
+
+    numeric_a2, _ = get_feature_columns("A2")
+    numeric_d, _ = get_feature_columns("D")
+    assert numeric_a2 == ["step", "amount"] + TIME_FEATURES
+    assert set(BALANCE_RELATION_FEATURES) <= set(numeric_d)
+    assert "oldbalanceOrg" in numeric_d
+    assert "newbalanceOrig" not in numeric_d
+    assert "newbalanceDest" not in numeric_d
