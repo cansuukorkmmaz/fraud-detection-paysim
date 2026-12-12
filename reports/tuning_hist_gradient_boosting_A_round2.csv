@@ -1,0 +1,14 @@
+rank,pr_auc_mean,pr_auc_std,fit_seconds,learning_rate,max_leaf_nodes,min_samples_leaf,class_weight,max_iter,l2_regularization,early_stopping
+1,0.3914346828428087,0.013380552128722505,12.39285454750061,default,127.0,default,default,default,default,default
+2,0.39073738019363236,0.024194582188531127,19.889642667770385,default,default,default,default,300.0,default,default
+3,0.39005579867613677,0.023368928246887608,19.208398008346556,default,default,default,default,200.0,default,default
+4,0.37731777715872283,0.021022513520684353,13.300862789154053,default,63.0,default,default,default,default,default
+5,0.3688773793327764,0.01350392268887023,10.657411098480225,default,default,default,default,default,default,False
+6,0.36752706928082013,0.017988091389571286,15.161648607254028,default,default,default,default,default,1.0,default
+7,0.36584255179678526,0.014912644553006019,13.91282033920288,default,default,default,default,default,default,default
+8,0.3614907403109731,0.015999883453604796,14.224417877197265,default,default,100.0,default,default,default,default
+9,0.3590675405274012,0.0162405835504485,7.202374029159546,0.3,default,default,default,default,default,default
+10,0.3557035937228528,0.0206118877368847,14.076826858520509,default,default,5.0,default,default,default,default
+11,0.31991504161349454,0.019792279977726143,13.58341097831726,default,15.0,default,default,default,default,default
+12,0.20059331063026167,0.029318525675229804,15.222893476486206,0.03,default,default,default,default,default,default
+13,0.1983112646234253,0.02851403179889968,3.2135387420654298,default,default,default,None,default,default,default
