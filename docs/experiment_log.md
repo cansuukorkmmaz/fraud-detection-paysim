@@ -169,3 +169,10 @@ Limitations: The search space was fixed before the first run (Decision 11) and t
 - Observation (measured): the combined configuration (max_leaf_nodes=127, max_iter=300, early_stopping=False, l2_regularization=1.0) reached PR-AUC 0.4523 (std 0.0108), against 0.3658 for the default and 0.3914 for the best single change. Without class weights and without early stopping the PR-AUC was 0.2140 (std 0.0115), and fit time rose from 3.2 s (Experiment 8) to 9.4 s.
 - Interpretation (not proven): the combined gain (+0.087) is larger than the sum of the single gains, which is consistent with an interaction between more leaves and more iterations; this was not tested separately. Early stopping explains the very short fit time of the unweighted run but not its low PR-AUC. Class weights seem to matter for the rare class.
 - Limitation: the combined configuration was chosen after looking at results on these same folds, so 0.4523 is optimistically biased. The before/after claim is made on new folds (Decision 11).
+
+## Experiment 10: Random Forest random search (feature set A, 25% stratified subsample)
+
+- Setup: 10 random candidates, 5-fold stratified CV on a stratified 25% subsample of the training set (1,272,524 rows, 1,643 fraud), PR-AUC (Decision 11). Elapsed time 1,218 s.
+- Observation (measured): the best candidate (max_depth=10, max_features=sqrt, min_samples_leaf=2, class_weight=None) reached PR-AUC 0.3716 (std 0.0115). The top three candidates (0.3716, 0.3671, 0.3486) all used class_weight=None. The three candidates with class weights reached 0.255 to 0.274.
+- Interpretation (not proven): the differences among the top three are within one fold standard deviation. Class weights seem to hurt Random Forest here, but class_weight also differed together with max_depth and min_samples_leaf between candidates, so its effect was not isolated. The effect is opposite to HistGradientBoosting.
+- Limitation: scores come from a 25% subsample and are not comparable with the full-data default (0.3904 in Experiment 5). The best of 10 candidates is optimistically biased and is not used for the before/after claim.
