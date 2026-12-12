@@ -64,3 +64,5 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-12 | Code and docs | Added choose_f1_threshold and its test; drafted decision 18 | Tests pass; author review pending |
 
 | 2026-12-12 | Docs | Drafted experiment 17 entry in docs/experiment_log.md | Numbers checked against outputs; author review pending |
+
+| 2026-12-12 | Docs | Drafted experiment 18 entry in docs/experiment_log.md | Numbers checked against outputs; author review pending |
