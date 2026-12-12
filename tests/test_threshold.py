@@ -5,8 +5,7 @@ import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
 
-from fraud_detection.threshold import choose_threshold, out_of_fold_scores
-
+from fraud_detection.threshold import choose_f1_threshold, choose_threshold, out_of_fold_scores
 
 def test_choose_threshold_on_perfectly_separated_scores():
     y = [0, 0, 0, 1, 1]
@@ -40,3 +39,10 @@ def test_out_of_fold_scores_cover_every_row():
     scores = out_of_fold_scores(LogisticRegression(), X, y, n_splits=4)
     assert scores.shape == (200,)
     assert ((scores >= 0) & (scores <= 1)).all()
+
+def test_choose_f1_threshold_picks_the_balanced_point():
+    y = [0, 0, 1, 1]
+    scores = [0.1, 0.4, 0.35, 0.8]
+    result = choose_f1_threshold(y, scores)
+    assert result["threshold"] == pytest.approx(0.35)
+    assert result["f1"] == pytest.approx(0.8)

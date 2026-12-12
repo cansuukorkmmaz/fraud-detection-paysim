@@ -57,3 +57,26 @@ def choose_threshold(y_true, y_score, min_precision=0.9):
         "precision": float(precision[chosen]),
         "recall": float(recall[chosen]),
     }
+
+def choose_f1_threshold(y_true, y_score):
+    """Choose the threshold that maximizes F1 (largest threshold among ties).
+
+    Args:
+        y_true: Binary labels.
+        y_score: Scores for class 1.
+
+    Returns:
+        A dict with 'threshold', 'precision', 'recall' and 'f1' at the chosen threshold.
+    """
+    precision, recall, thresholds = precision_recall_curve(y_true, y_score)
+    precision, recall = precision[:-1], recall[:-1]
+    denominator = precision + recall
+    f1 = np.divide(2 * precision * recall, denominator, out=np.zeros_like(denominator), where=denominator > 0)
+    best = np.flatnonzero(f1 == f1.max())
+    chosen = best[np.argmax(thresholds[best])]
+    return {
+        "threshold": float(thresholds[chosen]),
+        "precision": float(precision[chosen]),
+        "recall": float(recall[chosen]),
+        "f1": float(f1[chosen]),
+    }
