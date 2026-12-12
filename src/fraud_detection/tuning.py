@@ -44,6 +44,21 @@ HGB_SENSITIVITY_GRID = [
     {"model__early_stopping": [False]},
 ]
 
+# Round 2 follow-up: one combined configuration of the settings that beat the default,
+# and one diagnostic configuration that checks whether the very short fit time of
+# class_weight=None was caused by early stopping.
+HGB_COMBINED_GRID = [
+    {
+        "model__max_leaf_nodes": [127],
+        "model__max_iter": [300],
+        "model__early_stopping": [False],
+        "model__l2_regularization": [1.0],
+    },
+    {
+        "model__class_weight": [None],
+        "model__early_stopping": [False],
+    },
+]
 
 def run_random_search(
     model,

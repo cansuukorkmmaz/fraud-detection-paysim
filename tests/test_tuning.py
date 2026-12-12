@@ -12,12 +12,20 @@ from fraud_detection.modeling import (
 )
 from fraud_detection.tuning import (
     HGB_SENSITIVITY_GRID,
+    HGB_COMBINED_GRID,
     SEARCH_SPACES,
     run_grid_search,
     run_random_search,
     search_results_table,
 )
 TYPES = ["PAYMENT", "TRANSFER", "CASH_OUT", "CASH_IN", "DEBIT"]
+
+
+def test_hgb_combined_grid_has_two_valid_configurations():
+    configurations = list(ParameterGrid(HGB_COMBINED_GRID))
+    assert len(configurations) == 2
+    for params in configurations:
+        build_hist_gradient_boosting("A").set_params(**params)
 
 
 def make_data(n_rows=600, fraud_rate=0.1, seed=0):
