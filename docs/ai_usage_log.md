@@ -74,3 +74,5 @@ Note: Check the instructor's AI policy and disclosure rules before submission.
 | 2026-12-12 | Docs | Drafted experiment 19 entry and report section 4.9 | Numbers checked against outputs; author review pending |
 
 | 2026-12-16 | Docs | Reviewed docs for inconsistencies and drafted corrections | Corrections checked against outputs; author review pending |
+
+| 2026-12-16 | Code and docs | Drafted hourly fraud-rate check cell in notebook 01 and report paragraph in section 2.5 | Numbers checked against outputs; author review pending |
