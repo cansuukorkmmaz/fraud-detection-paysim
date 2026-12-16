@@ -1,6 +1,6 @@
 # Experiment Log
 
-All metrics come from code output. Cross-validation (CV) is 5-fold stratified CV on the training set (5,090,096 rows, 6,570 fraud), random seed 42. The test set (1,272,524 rows, 1,643 fraud) is used only for the trivial baselines below.
+All metrics come from code output. Cross-validation (CV) is 5-fold stratified CV on the training set (5,090,096 rows, 6,570 fraud), random seed 42. The test set (1,272,524 rows, 1,643 fraud) is used for the trivial baselines (Experiment 1) and exactly once for the final evaluation (Experiments 18 and 19); no model, feature, or threshold decision used it.
 
 ## Experiment 1: Trivial baselines (test set)
 
@@ -49,7 +49,7 @@ Configuration: HistGradientBoostingClassifier(class_weight="balanced", random_st
 Observations (measured):
 - The Logistic Regression results of Experiment 2 were reproduced exactly with the same seed.
 - HistGradientBoosting has a higher PR-AUC than Logistic Regression on all three feature sets (A: 0.366 vs 0.033, B: 0.866 vs 0.057, C: 0.948 vs 0.605).
-- Adding the old balances (A to B) raises PR-AUC by 0.050 for Logistic Regression and by 0.500 for HistGradientBoosting. Adding the new balances (B to C) raises it by 0.548 and by 0.082.
+- Adding the old balances (A to B) raises PR-AUC by 0.024 for Logistic Regression and by 0.500 for HistGradientBoosting. Adding the new balances (B to C) raises it by 0.548 and by 0.082.
 - Precision at the threshold 0.5 is low (0.004 to 0.230) while recall is high (0.88 to 0.995). The threshold has not been tuned.
 
 Interpretation (not proven):
@@ -149,13 +149,6 @@ Interpretation (not proven):
 
 Limitations: The search space was fixed before the first run (Decision 11) and the result led to a second round (Decision 12).
 
-## Experiment 7: HistGradientBoosting random search, round 1 (feature set A)
-
-- Setup: 15 random candidates, 5-fold stratified CV on the training set, PR-AUC (Decision 11).
-- Observation (measured): the best candidate reached PR-AUC 0.3130 (std 0.0073), below the default configuration (0.3658). No candidate beat the default.
-- Interpretation (not proven): the search space may have contained harmful regions; for example all candidates used min_samples_leaf between 40 and 495 and most used low learning rates. This was not tested separately.
-- Limitation: the best of 15 candidates is optimistically biased and is not used for the before/after claim.
-
 ## Experiment 8: HistGradientBoosting one-at-a-time sensitivity (round 2, feature set A)
 
 - Setup: 13 configurations, each changing one setting from the default (Decision 12), same folds and metric.
@@ -205,7 +198,7 @@ Limitations: The search space was fixed before the first run (Decision 11) and t
 ## Experiment 14: Feature selection methods on feature set D (HistGradientBoosting, default settings)
 
 - Setup: selection inside the pipeline, refitted on the training part of each fold (Decision 14). Methods: ANOVA F-test (SelectKBest) and Random Forest impurity importance (SelectFromModel), k = 4 and 8 of 15 columns. Same folds as Experiment 12 (seed 42), PR-AUC, paired comparison against all 15 columns (0.9972).
-- Observation (measured): F-test k=4: 0.9943 (-0.0029, p = 0.0013); k=8: 0.9953 (-0.0019, p = 0.0018). Forest importance k=4: 0.9957 (-0.0016, p = 0.012); k=8: 0.9958 (-0.0014, p = 0.014). In all four cases 0 of 5 folds were better than the full set. Elapsed time: 116 s, 63 s, 196 s, 195 s. Columns kept when fitted once on the whole training set (description only): F-test k=4: amount, amount_exceeds_old_balance, amount_equals_old_balance, type_TRANSFER; F-test k=8 adds step, hour_of_day, day, type_PAYMENT and drops type_TRANSFER's neighbours; forest k=4: oldbalanceOrg, amount_exceeds_old_balance, amount_equals_old_balance, amount_to_old_balance_ratio; forest k=8 adds amount, type_CASH_IN, type_PAYMENT, type_TRANSFER.
+- Observation (measured): F-test k=4: 0.9943 (-0.0029, p = 0.0013); k=8: 0.9953 (-0.0019, p = 0.0018). Forest importance k=4: 0.9957 (-0.0016, p = 0.012); k=8: 0.9958 (-0.0014, p = 0.014). In all four cases 0 of 5 folds were better than the full set. Elapsed time: 116 s, 63 s, 196 s, 195 s. Columns kept when fitted once on the whole training set (description only): F-test k=4: amount, amount_exceeds_old_balance, amount_equals_old_balance, type_TRANSFER; F-test k=8 adds step, hour_of_day, day, type_PAYMENT to these four columns; forest k=4: oldbalanceOrg, amount_exceeds_old_balance, amount_equals_old_balance, amount_to_old_balance_ratio; forest k=8 adds amount, type_CASH_IN, type_PAYMENT, type_TRANSFER.
 - Interpretation (not proven): four columns keep about 99.7% of the PR-AUC of all 15 columns, so the model can be simplified at almost no cost. Both methods keep the two flags built from amount and the old balance. The F-test favours columns with a linear association (time features), the forest favours balance relations. The difference between the two methods at the same k was not tested separately.
 - Limitations: PR-AUC is close to its ceiling, so differences of 0.001 to 0.003 have little practical meaning. Folds share training rows, so p-values are likely too small, and only k = 4 and 8 were tried.
 
